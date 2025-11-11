@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form ke Google Sheets</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:0;background:#f8fafc;color:#0f172a}
+    .wrap{max-width:520px;margin:40px auto;padding:16px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);padding:20px}
+    label{display:block;font-size:14px;margin:10px 0 6px}
+    input{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:10px}
+    button{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:#2563eb;color:#fff;font-weight:600}
+    #statusMessage{margin-top:10px;font-size:14px;color:#334155}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 style="margin:0 0 10px 0;font-size:18px">Kirim Data ke Google Sheets</h1>
+      <form id="contactForm">
+        <label for="nama">Nama</label>
+        <input id="nama" name="nama" type="text" placeholder="Nama lengkap" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="email@contoh.com" required>
+        <button type="submit">Kirim</button>
+        <p id="statusMessage"></p>
+      </form>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

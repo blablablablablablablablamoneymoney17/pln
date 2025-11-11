@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profil Pengguna (Statis)</title>
+  <style>
+    :root { --primary:#2563eb; --muted:#f1f5f9; --text:#0f172a; --sub:#475569; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:#f8fafc}
+    .container{max-width:720px;margin:0 auto;padding:16px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+    .brand{font-weight:600;font-size:18px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);padding:16px}
+    .profileCard{display:flex;gap:16px;align-items:center}
+    .avatar{width:128px;height:128px;border-radius:999px;overflow:hidden;border:2px solid #e2e8f0;background:#fff}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .btn{appearance:none;border:1px solid transparent;background:var(--primary);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none}
+    .btn.secondary{background:#fff;color:var(--text);border-color:#e2e8f0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Profil Pengguna</div>
+      <nav><a href="index.html" class="btn secondary">Ambil Foto Baru</a></nav>
+    </header>
+
+    <section class="card">
+      <div class="profileCard">
+        <div class="avatar">
+          <img id="avatar" src="profile_placeholder.svg" alt="Avatar" />
+        </div>
+        <div>
+          <h2 style="margin:0 0 6px 0">Nama Pengguna</h2>
+          <div style="color:var(--sub)">Ini adalah foto profil Anda saat ini.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const img = params.get('img');
+    if (img) {
+      document.getElementById('avatar').src = img;
+    }
+  </script>
+</body>
+</html>

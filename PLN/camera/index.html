@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ambil Foto - Kamera</title>
+  <style>
+    :root { --primary:#2563eb; --muted:#f1f5f9; --text:#0f172a; --sub:#475569; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:#f8fafc}
+    .container{max-width:900px;margin:0 auto;padding:16px}
+    header{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+    .brand{font-weight:600;font-size:18px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);padding:16px}
+    .row{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:800px){.row{grid-template-columns:1fr 1fr}}
+    .videoWrap{position:relative;background:var(--muted);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0}
+    video,canvas,.preview{width:100%;height:auto;display:block}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button{appearance:none;border:1px solid transparent;background:var(--primary);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:#fff;color:var(--text);border-color:#e2e8f0}
+    button.ghost{background:transparent;color:var(--text);border-color:#e2e8f0}
+    .hint{font-size:12px;color:var(--sub)}
+    .status{margin-top:8px;font-size:14px}
+    .success{color:#059669}
+    .error{color:#b91c1c}
+    .profileCard{display:flex;gap:16px;align-items:center}
+    .avatar{width:96px;height:96px;border-radius:999px;overflow:hidden;border:2px solid #e2e8f0;background:#fff}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .sectionTitle{font-weight:600;margin:0 0 8px 0}
+    .footer{margin-top:24px;font-size:12px;color:var(--sub)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Kamera Capture</div>
+      <nav><a href="profile.html" class="hint">Lihat Profil</a></nav>
+    </header>
+
+    <div class="row">
+      <section class="card">
+        <h2 class="sectionTitle">Ambil Foto Langsung</h2>
+        <p class="hint">Gunakan kamera perangkat Anda untuk mengambil foto.</p>
+        <div class="videoWrap">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="canvas" class="hidden"></canvas>
+          <img id="preview" class="preview hidden" alt="Hasil foto" />
+        </div>
+        <div class="controls">
+          <button id="btnOpen">Buka Kamera</button>
+          <button id="btnCapture" class="secondary" disabled>Ambil Foto</button>
+          <button id="btnRetake" class="ghost" disabled>Ulangi</button>
+          <button id="btnSave" disabled>Simpan & Jadikan Profil</button>
+        </div>
+        <div id="status" class="status"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="sectionTitle">Profil Preview</h2>
+        <div class="profileCard">
+          <div class="avatar"><img id="avatar" src="profile_placeholder.svg" alt="Avatar" /></div>
+          <div>
+            <div style="font-weight:600">Nama Pengguna</div>
+            <div class="hint">Foto profil akan diperbarui setelah disimpan.</div>
+          </div>
+        </div>
+        <div class="footer">Setelah berhasil menyimpan, Anda akan diarahkan ke halaman profil.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEB_APP_URL = 'PASTE_GAS_DEPLOYMENT_URL_HERE';
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const avatar = document.getElementById('avatar');
+    const btnOpen = document.getElementById('btnOpen');
+    const btnCapture = document.getElementById('btnCapture');
+    const btnRetake = document.getElementById('btnRetake');
+    const btnSave = document.getElementById('btnSave');
+    const statusEl = document.getElementById('status');
+
+    let stream = null;
+    let capturedDataUrl = null;
+
+    function setStatus(text, type){
+      statusEl.textContent = text || '';
+      statusEl.className = 'status ' + (type || '');
+    }
+
+    async function openCamera(){
+      setStatus('Membuka kamera…');
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = stream;
+        btnCapture.disabled = false;
+        btnOpen.disabled = true;
+        setStatus('Kamera aktif.');
+      }catch(err){
+        console.error(err);
+        setStatus('Gagal mengakses kamera: ' + err.message, 'error');
+        alert('Izin kamera ditolak atau tidak tersedia.');
+      }
+    }
+
+    function capture(){
+      if(!stream){ setStatus('Kamera belum aktif.', 'error'); return; }
+      const trackSettings = stream.getVideoTracks()[0].getSettings();
+      const w = trackSettings.width || 1280;
+      const h = trackSettings.height || 720;
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+      capturedDataUrl = canvas.toDataURL('image/png');
+      preview.src = capturedDataUrl;
+      preview.classList.remove('hidden');
+      btnRetake.disabled = false;
+      btnSave.disabled = false;
+      setStatus('Foto diambil.');
+    }
+
+    function retake(){
+      capturedDataUrl = null;
+      preview.classList.add('hidden');
+      btnRetake.disabled = true;
+      btnSave.disabled = true;
+      setStatus('Silakan ambil ulang.');
+    }
+
+    async function save(){
+      if(!capturedDataUrl){ setStatus('Belum ada foto untuk disimpan.', 'error'); return; }
+      setStatus('Menyimpan ke Google Drive…');
+      try{
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'profile_photo', image_b64: capturedDataUrl.split(',')[1] })
+        });
+        const data = await res.json();
+        if(!res.ok || data.status !== 'ok' || !data.url){ throw new Error(data.message || 'Gagal menyimpan'); }
+        setStatus('Tersimpan.', 'success');
+        avatar.src = data.url;
+        setTimeout(()=>{ window.location.href = 'profile.html?img=' + encodeURIComponent(data.url); }, 600);
+      }catch(err){
+        console.error(err);
+        setStatus('Gagal menyimpan: ' + err.message, 'error');
+        alert('Gagal menyimpan: ' + err.message);
+      }
+    }
+
+    btnOpen.addEventListener('click', openCamera);
+    btnCapture.addEventListener('click', capture);
+    btnRetake.addEventListener('click', retake);
+    btnSave.addEventListener('click', save);
+
+    // Graceful fallback bila navigator.mediaDevices tidak tersedia
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      btnOpen.disabled = true;
+      btnCapture.disabled = true;
+      setStatus('Peramban tidak mendukung kamera.', 'error');
+    }
+  </script>
+</body>
+</html>
